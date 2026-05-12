@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template, redirect, url_for, request
 from flask_bootstrap import Bootstrap
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
@@ -31,11 +31,12 @@ class BlogPost(db.Model):
 
 # WTForm
 class CreatePostForm(FlaskForm):
-    title = StringField("Blog Post Title", validators=[DataRequired()])
-    subtitle = StringField("Subtitle", validators=[DataRequired()])
+    title = CKEditorField("Blog Post Title", validators=[DataRequired()])
+    subtitle = CKEditorField("Subtitle", validators=[DataRequired()])
     author = StringField("Your Name", validators=[DataRequired()])
     img_url = StringField("Blog Image URL", validators=[DataRequired(), URL()])
-    body = StringField("Blog Content", validators=[DataRequired()])
+    body = CKEditorField("Blog Content", validators=[DataRequired()])
+    date = StringField("Date", validators=[DataRequired()])
     submit = SubmitField("Submit Post")
 
 
@@ -47,12 +48,53 @@ def get_all_posts():
 
 @app.route("/post/<int:index>")
 def show_post(index):
-    posts = BlogPost.query.all()
-    requested_post = None
-    for blog_post in posts:
-        if blog_post["id"] == index:
-            requested_post = blog_post
-    return render_template("post.html", post=requested_post)
+    selected_post = db.session.get(BlogPost, index)
+    return render_template("post.html", post=selected_post)
+
+
+@app.route("/edit/<int:index>", methods=["GET", "POST"])
+def edit_post(index):
+    if request.method == "POST":
+        title = request.form["title"]
+        subtitle = request.form["subtitle"]
+        author = request.form["author"]
+        body = request.form["body"]
+        date = request.form["date"]
+        selected_post = db.session.get(BlogPost, index)
+        selected_post.title = title
+        selected_post.subtitle = subtitle
+        selected_post.author = author
+        selected_post.body = body
+        selected_post.date = date
+        db.session.commit()
+        return redirect(url_for("get_all_posts"))
+    form = CreatePostForm()
+    return render_template("edit.html", form=form, key=index)
+
+
+@app.route("/new_post", methods=["GET", "POST"])
+def new_post():
+    if request.method == "POST":
+        title = request.form["title"]
+        subtitle = request.form["subtitle"]
+        body = request.form["body"]
+        author = request.form["author"]
+        date = request.form["date"]
+        img_url = request.form["img_url"]
+        new_blog_post = BlogPost(title=title, subtitle=subtitle, body=body, author=author, date=date, img_url=img_url)
+        db.session.add(new_blog_post)
+        db.session.commit()
+        return redirect(url_for("get_all_posts"))
+    form = CreatePostForm()
+    return render_template("make-post.html", form=form)
+
+
+@app.route("/delete/<int:index>")
+def delete_post(index):
+    selected_post = db.session.get(BlogPost, index)
+    db.session.delete(selected_post)
+    db.session.commit()
+    return redirect(url_for("get_all_posts"))
 
 
 @app.route("/about")

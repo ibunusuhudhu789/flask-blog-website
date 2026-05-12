@@ -1,0 +1,20 @@
+{% include "header.html" %}
+<body>
+    <form action="{{url_for('edit_post', index=key)}}" method="post">
+        {{form.hidden_tag()}}
+        <p>{{form.title.label}}
+        {{form.title}}</p>
+        <p>{{form.subtitle.label}}
+        {{form.subtitle}}</p>
+        <p>{{form.author.label}}
+        {{form.author}}</p>
+        <p>{{form.body.label}}
+        {{form.body}}</p>
+        <p>{{form.date.label}}
+        {{form.date}}</p>
+        {{form.submit}}
+        {{ckeditor.load()}}
+        {{ckeditor.config(name="title")}}
+        {{ckeditor.config(name="body")}}
+    </form>
+{% include "footer.html" %}

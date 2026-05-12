@@ -20,8 +20,27 @@
   <div class="container">
     <div class="row">
       <div class="col-lg-8 col-md-10 mx-auto">
-        
-          <!-- This is where the form will go -->
+
+          <form action="/new_post" method="post">
+              {{form.hidden_tag()}}
+              <p>{{form.title.label}}
+              {{form.title()}}</p>
+              <p>{{form.subtitle.label}}
+              {{form.subtitle()}}</p>
+              <p>{{form.body.label}}
+              {{form.body()}}</p>
+              <p>{{form.author.label}}
+              {{form.author()}}</p>
+              <p>{{form.date.label}}
+              {{form.date()}}</p>
+              <p>{{form.img_url.label}}
+              {{form.img_url()}}</p>
+              {{ckeditor.load()}}
+              {{ckeditor.config(name="title")}}
+              {{ckeditor.config(name="subtitle")}}
+              {{ckeditor.config(name="body")}}
+              {{form.submit()}}
+          </form>
 
       </div>
     </div>
